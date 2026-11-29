@@ -6,7 +6,12 @@
 > It has been tested on one computer, one distro and one mood.
 > It may not work, it may print nonsense, it may break on your hardware.
 
-A rewrite of [pfetch](https://github.com/dylanaraps/pfetch) for **Fedora / Linux with rpm** that starts in a few milliseconds instead of over a second.
+A rewrite of [pfetch](https://github.com/dylanaraps/pfetch) for **Fedora** that starts in a few milliseconds instead of over a second.
+
+> ## 🐧 FEDORA ONLY
+>
+> **This version is made for Fedora and nothing else.** To get the speed, all the cross-platform features of the original were gutted: no BSD, no macOS, no other Linux distros, no distro detection (the Fedora logo is hardcoded), no package managers other than rpm.
+> On another distro it will most likely show the wrong logo and wrong or missing info, and on non-rpm systems it will not work properly at all. If you need portability, use the [original pfetch](https://github.com/dylanaraps/pfetch).
 
 **To make it fast you need `sqlite3` installed** (`sudo dnf install sqlite`). Without it there is no difference compared to the original.
 
@@ -37,7 +42,7 @@ Results on one machine (2623 packages), 50 runs:
 
 ## Requirements
 
-- Linux, preferably Fedora (or another rpm-based distro)
+- **Fedora** (other distros are unsupported and untested)
 - POSIX `sh`
 - **`sqlite3`: required if you want it to be fast.**
 
