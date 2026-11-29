@@ -8,6 +8,8 @@
 
 Przerobiony [pfetch](https://github.com/dylanaraps/pfetch) pod **Fedorę / Linuksa z rpm**, który odpala się w kilka milisekund zamiast ponad sekundy.
 
+**Żeby to działało szybko, musisz mieć zainstalowane `sqlite3`** (`sudo dnf install sqlite`). Bez tego nie ma różnicy względem oryginału.
+
 ## Po co
 
 Oryginalny pfetch liczy pakiety przez `rpm -qa`, a to na typowej Fedorze zajmuje ok. 1 s. Do tego woła `lsb_release` (skrypt w Pythonie), `uname`, `hostname` i `sed`.
@@ -37,7 +39,14 @@ Wyniki na jednym komputerze (2623 pakiety), 50 uruchomień:
 
 - Linux, najlepiej Fedora (lub inna dystrybucja z rpm)
 - POSIX `sh`
-- `sqlite3` (żeby było szybko): `sudo dnf install sqlite`
+- **`sqlite3`: obowiązkowo, jeśli chcesz żeby to było szybkie.**
+
+```sh
+sudo dnf install sqlite
+```
+
+> **Bez `sqlite3` skrypt zadziała, ale wolno**: wraca do `rpm -qa` i jedno uruchomienie trwa ok. 1 s, czyli tyle samo co oryginał. Cały sens tego repo przepada.
+> Sprawdź czy masz: `which sqlite3`
 
 ## Użycie
 
