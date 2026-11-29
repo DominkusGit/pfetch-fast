@@ -1,8 +1,8 @@
 #!/bin/sh
 #
-# pfetch-fast - pfetch przerobiony pod Linuksa (Fedora), minimum procesow.
-# Wszystko czytane z /proc, /sys i /etc w samym shellu.
-# Jedyny opcjonalny proces: sqlite3 / rpm do policzenia pakietow.
+# pfetch-fast - pfetch rewritten for Linux (Fedora), minimal processes.
+# Everything is read from /proc, /sys and /etc in plain shell.
+# The only optional process: sqlite3 / rpm to count packages.
 
 # --- system ---------------------------------------------------------------
 os=Linux
@@ -39,19 +39,20 @@ up=
 [ "$m" -gt 0 ] && up="${up}${m}m"
 [ "$up" ] || up=0m
 
-# --- pakiety (rpm) --------------------------------------------------------
+# --- packages (rpm) -------------------------------------------------------
 pkgs=
 if command -v sqlite3 >/dev/null 2>&1 && [ -r /var/lib/rpm/rpmdb.sqlite ]; then
-    # bezposrednio z bazy rpm - ok. 100x szybciej niz 'rpm -qa'
+    # straight from the rpm database - about 100x faster than 'rpm -qa'
     pkgs=$(sqlite3 -readonly /var/lib/rpm/rpmdb.sqlite \
         'select count(*) from Packages' 2>/dev/null)
 fi
 if [ -z "$pkgs" ] && command -v rpm >/dev/null 2>&1; then
+    # slow fallback when sqlite3 is not installed
     pkgs=$(rpm -qa 2>/dev/null | wc -l)
     pkgs=${pkgs#"${pkgs%%[![:space:]]*}"}
 fi
 
-# --- pamiec ---------------------------------------------------------------
+# --- memory ---------------------------------------------------------------
 while IFS=':k ' read -r key val _; do
     case $key in
         MemTotal)     mem_full=$val ;;
@@ -60,7 +61,7 @@ while IFS=':k ' read -r key val _; do
 done < /proc/meminfo
 mem="$(((mem_full - mem_avail) / 1024))M / $((mem_full / 1024))M"
 
-# --- wyjscie: ascii + info w jednym przebiegu, bez ruchow kursora ---------
+# --- output: ascii + info in a single pass, no cursor movement ------------
 n=0
 while IFS= read -r a; do
     n=$((n + 1))

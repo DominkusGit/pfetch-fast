@@ -1,67 +1,67 @@
 # pfetch-fast
 
-> ## ⚠️⚠️⚠️ UWAGA: TO JEST VIBECODED SLOP ⚠️⚠️⚠️
+> ## ⚠️⚠️⚠️ WARNING: THIS IS VIBECODED SLOP ⚠️⚠️⚠️
 >
-> **Ten skrypt został w całości przerobiony przez AI (Claude), a nie napisany ręcznie przez człowieka, który wie co robi.**
-> Przetestowany na jednym komputerze, jednej dystrybucji i jednym nastroju.
-> Może nie działać, może pokazać głupoty, może się wysypać na Twoim sprzęcie.
+> **This script was rewritten entirely by an AI (Claude), not hand-written by a human who knows what they're doing.**
+> It has been tested on one computer, one distro and one mood.
+> It may not work, it may print nonsense, it may break on your hardware.
 
-Przerobiony [pfetch](https://github.com/dylanaraps/pfetch) pod **Fedorę / Linuksa z rpm**, który odpala się w kilka milisekund zamiast ponad sekundy.
+A rewrite of [pfetch](https://github.com/dylanaraps/pfetch) for **Fedora / Linux with rpm** that starts in a few milliseconds instead of over a second.
 
-**Żeby to działało szybko, musisz mieć zainstalowane `sqlite3`** (`sudo dnf install sqlite`). Bez tego nie ma różnicy względem oryginału.
+**To make it fast you need `sqlite3` installed** (`sudo dnf install sqlite`). Without it there is no difference compared to the original.
 
-## Po co
+## Why
 
-Oryginalny pfetch liczy pakiety przez `rpm -qa`, a to na typowej Fedorze zajmuje ok. 1 s. Do tego woła `lsb_release` (skrypt w Pythonie), `uname`, `hostname` i `sed`.
+The original pfetch counts packages with `rpm -qa`, which takes about 1 s on a typical Fedora install. It also calls `lsb_release` (a Python script), `uname`, `hostname` and `sed`.
 
-Wyniki na jednym komputerze (2623 pakiety), 50 uruchomień:
+Results on one machine (2623 packages), 50 runs:
 
-| wersja | czas na 50 uruchomień | na jedno |
+| version | time for 50 runs | per run |
 |---|---|---|
-| oryginał | ~52,8 s | ~1,05 s |
-| pfetch-fast (z `sqlite3`) | ~0,28 s | ~5,5 ms |
+| original | ~52.8 s | ~1.05 s |
+| pfetch-fast (with `sqlite3`) | ~0.28 s | ~5.5 ms |
 
-## Co zmieniono
+## What changed
 
-- Nazwa dystrybucji, kernel, hostname, uptime i pamięć czytane z `/proc`, `/sys` i `/etc` w samym shellu, bez zewnętrznych procesów.
-- Liczba pakietów brana bezpośrednio z bazy rpm przez `sqlite3` (a nie `rpm -qa`). Bez `sqlite3` wraca do `rpm -qa` i jest wolno.
-- Ascii i info drukowane w jednym przebiegu, bez ruchów kursora.
-- Usunięta obsługa wszystkiego poza Linuksem i logo wszystkiego poza Fedorą.
+- Distro name, kernel, hostname, uptime and memory are read from `/proc`, `/sys` and `/etc` in plain shell, with no external processes.
+- The package count comes straight from the rpm database via `sqlite3` (instead of `rpm -qa`). Without `sqlite3` it falls back to `rpm -qa` and is slow.
+- ASCII art and info are printed in a single pass, with no cursor movement.
+- Support for everything except Linux, and logos for everything except Fedora, were removed.
 
-## Czego tu nie ma
+## What's missing
 
-- Wykrywania dystrybucji: logo Fedory jest wpisane na sztywno.
-- Obsługi BSD, macOS i reszty.
-- Zmiennych `PF_*`, `PF_INFO` i innych opcji konfiguracji.
-- Wszystkiego, czego nie sprawdzałem na Twoim sprzęcie.
+- Distro detection: the Fedora logo is hardcoded.
+- Support for BSD, macOS and the rest.
+- The `PF_*` variables, `PF_INFO` and other configuration options.
+- Anything I haven't tested on your hardware.
 
-## Wymagania
+## Requirements
 
-- Linux, najlepiej Fedora (lub inna dystrybucja z rpm)
+- Linux, preferably Fedora (or another rpm-based distro)
 - POSIX `sh`
-- **`sqlite3`: obowiązkowo, jeśli chcesz żeby to było szybkie.**
+- **`sqlite3`: required if you want it to be fast.**
 
 ```sh
 sudo dnf install sqlite
 ```
 
-> **Bez `sqlite3` skrypt zadziała, ale wolno**: wraca do `rpm -qa` i jedno uruchomienie trwa ok. 1 s, czyli tyle samo co oryginał. Cały sens tego repo przepada.
-> Sprawdź czy masz: `which sqlite3`
+> **Without `sqlite3` the script still works, but slowly**: it falls back to `rpm -qa` and one run takes about 1 s, the same as the original. That defeats the whole point of this repo.
+> Check whether you have it: `which sqlite3`
 
-## Użycie
+## Usage
 
 ```sh
 chmod +x pfetch-fast
 ./pfetch-fast
 ```
 
-Żeby odpalać z dowolnego miejsca:
+To run it from anywhere:
 
 ```sh
 mkdir -p ~/.local/bin
 cp pfetch-fast ~/.local/bin/pfetch
 ```
 
-## Licencja i autorstwo
+## License and credits
 
-Bazuje na [pfetch](https://github.com/dylanaraps/pfetch) Dylana Araps, MIT. Zmiany przez Claude (Anthropic) na polecenie użytkownika. Licencja w pliku `LICENSE`.
+Based on [pfetch](https://github.com/dylanaraps/pfetch) by Dylan Araps, MIT. Changes made by Claude (Anthropic) at the user's request. License in the `LICENSE` file.
