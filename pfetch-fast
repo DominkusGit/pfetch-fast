@@ -1,0 +1,88 @@
+#!/bin/sh
+#
+# pfetch-fast - pfetch przerobiony pod Linuksa (Fedora), minimum procesow.
+# Wszystko czytane z /proc, /sys i /etc w samym shellu.
+# Jedyny opcjonalny proces: sqlite3 / rpm do policzenia pakietow.
+
+# --- system ---------------------------------------------------------------
+os=Linux
+while IFS='=' read -r k v; do
+    if [ "$k" = PRETTY_NAME ]; then
+        os=${v#[\"\']}
+        os=${os%[\"\']}
+        break
+    fi
+done < /etc/os-release
+
+read -r kernel   < /proc/sys/kernel/osrelease
+read -r hostname < /proc/sys/kernel/hostname
+user=${USER:-${LOGNAME:-user}}
+
+# --- host (model) ---------------------------------------------------------
+host=
+d=/sys/devices/virtual/dmi/id
+[ -r $d/product_name ] && read -r pn < $d/product_name
+[ -r $d/product_version ] && read -r pv < $d/product_version
+case "$pn $pv" in
+    *O.E.M.*|*"To Be"*|*Default*|*"System Product"*|" ")
+        [ -r $d/board_name ] && read -r host < $d/board_name
+    ;;
+    *) host="$pn $pv" ;;
+esac
+
+# --- uptime ---------------------------------------------------------------
+IFS=. read -r s _ < /proc/uptime
+d=$((s / 86400)) h=$((s / 3600 % 24)) m=$((s / 60 % 60))
+up=
+[ "$d" -gt 0 ] && up="${d}d "
+[ "$h" -gt 0 ] && up="${up}${h}h "
+[ "$m" -gt 0 ] && up="${up}${m}m"
+[ "$up" ] || up=0m
+
+# --- pakiety (rpm) --------------------------------------------------------
+pkgs=
+if command -v sqlite3 >/dev/null 2>&1 && [ -r /var/lib/rpm/rpmdb.sqlite ]; then
+    # bezposrednio z bazy rpm - ok. 100x szybciej niz 'rpm -qa'
+    pkgs=$(sqlite3 -readonly /var/lib/rpm/rpmdb.sqlite \
+        'select count(*) from Packages' 2>/dev/null)
+fi
+if [ -z "$pkgs" ] && command -v rpm >/dev/null 2>&1; then
+    pkgs=$(rpm -qa 2>/dev/null | wc -l)
+    pkgs=${pkgs#"${pkgs%%[![:space:]]*}"}
+fi
+
+# --- pamiec ---------------------------------------------------------------
+while IFS=':k ' read -r key val _; do
+    case $key in
+        MemTotal)     mem_full=$val ;;
+        MemAvailable) mem_avail=$val; break ;;
+    esac
+done < /proc/meminfo
+mem="$(((mem_full - mem_avail) / 1024))M / $((mem_full / 1024))M"
+
+# --- wyjscie: ascii + info w jednym przebiegu, bez ruchow kursora ---------
+n=0
+while IFS= read -r a; do
+    n=$((n + 1))
+    printf '\033[1;34m%-20s\033[0m' "$a"
+    case $n in
+        1) printf '\033[1;35m%s\033[1;34m@\033[1;35m%s\033[0m' "$user" "$hostname" ;;
+        2) printf '\033[1;34m%-7s\033[0m%s' os "$os" ;;
+        3) [ "$host" ] && printf '\033[1;34m%-7s\033[0m%s' host "$host" ;;
+        4) printf '\033[1;34m%-7s\033[0m%s' kernel "$kernel" ;;
+        5) printf '\033[1;34m%-7s\033[0m%s' uptime "$up" ;;
+        6) [ "$pkgs" ] && printf '\033[1;34m%-7s\033[0m%s' pkgs "$pkgs" ;;
+        7) printf '\033[1;34m%-7s\033[0m%s' memory "$mem" ;;
+    esac
+    printf '\n'
+done <<'EOF'
+        ,'''''.
+       |   ,.  |
+       |  |  '_'
+  ,....|  |..
+.'  ,_;|   ..'
+|  |   |  |
+|  ',_,'  |
+ '.     ,'
+   '''''
+EOF
