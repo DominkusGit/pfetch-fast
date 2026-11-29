@@ -5,9 +5,6 @@
 > **Ten skrypt został w całości przerobiony przez AI (Claude), a nie napisany ręcznie przez człowieka, który wie co robi.**
 > Przetestowany na jednym komputerze, jednej dystrybucji i jednym nastroju.
 > Może nie działać, może pokazać głupoty, może się wysypać na Twoim sprzęcie.
->
-> **Nie podoba się? To nie używaj. Drzwi są tam. 🚪**
-> Nie ma gwarancji, wsparcia ani obsługi zażaleń. Pull requesty mile widziane, marudzenie niekoniecznie.
 
 Przerobiony [pfetch](https://github.com/dylanaraps/pfetch) pod **Fedorę / Linuksa z rpm**, który odpala się w kilka milisekund zamiast ponad sekundy.
 
